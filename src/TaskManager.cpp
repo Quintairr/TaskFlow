@@ -72,4 +72,14 @@ std::vector<const Task*> TaskManager::getAllTasks() const {
 		return a->getId() < b->getId();
 		});
 	return result;
+
+}
+
+bool TaskManager::updateTaskStatus(int id, Status status) {
+	auto it = tasks.find(id);
+	if (it != tasks.end()) {
+		it->second.setStatus(status);
+		return true;
+	}
+	return false;
 }

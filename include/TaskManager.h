@@ -10,6 +10,7 @@ private:
 	int nextId;
 public:
 	TaskManager();
+
 	int addTask(const std::string& title, const std::string& description,
 		const std::string& dueDate, const Priority priority);
 
@@ -24,4 +25,6 @@ public:
 	std::vector<const Task*> getTasksByPriority(Priority priority) const;
 
 	std::vector<const Task*> getAllTasks() const;
+
+	bool updateTaskStatus(int id, Status status);
 };
