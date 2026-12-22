@@ -2,6 +2,8 @@
 #include "Task.h"
 #include "TaskManager.h"
 #include <limits>
+#include <vector>
+#include <string>
 
 void printTaskDetails(const Task* task) {
 	if (task) {
@@ -49,10 +51,16 @@ void menu() {
 	std::cout << "6. Find tasks by title" << '\n';
 	std::cout << "7. Show tasks by status" << '\n';
 	std::cout << "8. Show tasks by priority" << '\n';
-	std::cout << "Enter a number (1-8): ";
+	std::cout << "9. Exit" << '\n';
+
+	std::cout << "Enter a number (1-9): ";
 }
 
 Priority priorityOption(int n) {   // конвертирует int в Priority
+	while (n < 1 || n>3) {
+		std::cout << "Wrong data, try again: ";
+		std::cin >> n;
+	}
 	switch (n) {
 	case 1:
 		return Priority::Low;
@@ -60,14 +68,13 @@ Priority priorityOption(int n) {   // конвертирует int в Priority
 		return Priority::Medium;
 	case 3:
 		return Priority::High;
-	default:
-		std::cout << "Wrong data, try again: ";
-		int newN;
-		std::cin >> newN;
-		return priorityOption(newN);
 	}
 }
 Status statusOption(int n) {
+	while (n < 1 || n>3) {
+		std::cout << "Wrong data, try again: ";
+		std::cin >> n;
+	}
 	switch (n) {
 	case 1:
 		return Status::Pending;
@@ -75,13 +82,9 @@ Status statusOption(int n) {
 		return Status::InProgress;
 	case 3:
 		return Status::Completed;
-	default:
-		std::cout << "Wrong data, try again: ";
-		int newN;
-		std::cin >> newN;
-		return statusOption(newN);
 	}
 }
+
 
 void addTaskMenu(TaskManager& manager) {
 	std::cout << "Enter title: ";
@@ -104,6 +107,7 @@ void addTaskMenu(TaskManager& manager) {
 	std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); // игнорирование предыдущих символов из буфера до символа пустой строки
 	std::cin.get();
 }
+
 void removeTaskMenu(TaskManager& manager) {
 	std::cout << "Enter id to delete a task: ";
 	int id;
@@ -111,19 +115,17 @@ void removeTaskMenu(TaskManager& manager) {
 	bool succDeleting = manager.removeTask(id);
 	if (succDeleting) {
 		std::cout << "Task is deleted successfully" << '\n';
-		std::cout << "Press Enter to return to menu" << '\n';
-		std::cout << '\n';
-		std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); // игнорирование предыдущих символов из буфера до символа пустой строки
-		std::cin.get();
-		return;
 	}
-	std::cout << "There is no task with that ID" << '\n';
+	else {
+		std::cout << "There is no task with that ID" << '\n';
+	}
 	std::cout << "Press Enter to return to menu" << '\n';
 	std::cout << '\n';
 	std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); // игнорирование предыдущих символов из буфера до символа пустой строки
 	std::cin.get();
 	return;
 }
+
 void updateTaskStatusMenu(TaskManager& manager) {
 	std::cout << "Enter id of task to change it status: ";
 	int id;
@@ -151,6 +153,93 @@ void updateTaskStatusMenu(TaskManager& manager) {
 	}
 }
 
+void showAllTasksMenu(TaskManager& manager) {
+	if (manager.getAllTasks().empty()) {
+		std::cout << "No tasks found" << "\n";
+	}
+	else {
+		std::cout << "All tasks: \n";
+		std::vector<const Task*> tasks;
+		tasks = manager.getAllTasks();
+		for (auto task : tasks) {
+			printTaskDetails(task);
+		}
+	}
+
+	std::cout << "Press Enter to return to menu" << '\n';
+	std::cout << '\n';
+	std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); // игнорирование предыдущих символов из буфера до символа пустой строки
+	std::cin.get();
+
+}
+
+void findTaskByIdMenu(TaskManager& manager) {
+	std::cout << "Enter id to find task: ";
+	int id;
+	std::cin >> id;
+	auto task = manager.findTaskById(id);
+	if (task != nullptr) {
+		printTaskDetails(task);
+	}
+	else {
+		std::cout << "No tasks found" << '\n';
+	}
+	std::cout << "Press Enter to return to menu" << '\n';
+	std::cout << '\n';
+	std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); // игнорирование предыдущих символов из буфера до символа пустой строки
+	std::cin.get();
+}
+
+void findTasksByTitleMenu(TaskManager& manager) {
+	std::cout << "Enter title to find tasks: ";
+	std::string title;
+	std::getline(std::cin >> std::ws, title);
+	std::vector<const Task*> tasks = manager.findTasksByTitle(title);
+	if (!tasks.empty()) {
+		for (auto task : tasks) {
+			printTaskDetails(task);
+		}
+	}
+	else {
+		std::cout << "No tasks found" << '\n';
+	}
+	std::cout << "Press Enter to return to menu" << '\n';
+	std::cout << '\n';
+	std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); // игнорирование предыдущих символов из буфера до символа пустой строки
+	std::cin.get();
+}
+
+void showTasksByStatusMenu(TaskManager& manager) {
+	std::cout << "Enter status to show tasks (1 - Pending, 2 - InProgress, 3 - Complete): ";
+	int val;
+	std::cin >> val;
+	Status status = statusOption(val);
+	std::vector<const Task*> tasks = manager.getTasksByStatus(status);
+	for (auto task : tasks) {
+		printTaskDetails(task);
+	}
+	std::cout << "Press Enter to return to menu" << '\n';
+	std::cout << '\n';
+	std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); // игнорирование предыдущих символов из буфера до символа пустой строки
+	std::cin.get();
+}
+
+void showTasksByPriorityMenu(TaskManager& manager) {
+	std::cout << "Enter priority to show tasks (1 - Low, 2 - Medium, 3 - High): ";
+	int val;
+	std::cin >> val;
+	Priority priority = priorityOption(val);
+	std::vector<const Task*> tasks = manager.getTasksByPriority(priority);
+	for (auto task : tasks) {
+		printTaskDetails(task);
+	}
+	std::cout << "Press Enter to return to menu" << '\n';
+	std::cout << '\n';
+	std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); // игнорирование предыдущих символов из буфера до символа пустой строки
+	std::cin.get();
+}
+
+
 int main() {
 	TaskManager manager;
 	while (true) {
@@ -167,6 +256,23 @@ int main() {
 		case 3:
 			updateTaskStatusMenu(manager);
 			break;
+		case 4:
+			showAllTasksMenu(manager);
+			break;
+		case 5:
+			findTaskByIdMenu(manager);
+			break;
+		case 6:
+			findTasksByTitleMenu(manager);
+			break;
+		case 7:
+			showTasksByStatusMenu(manager);
+			break;
+		case 8:
+			showTasksByPriorityMenu(manager);
+			break;
+		case 9:
+			return 0;
 		}
 	}
 
