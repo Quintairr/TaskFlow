@@ -8,6 +8,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_executable(TaskFlow
 	src/main.cpp
- "include/Task.h" "src/Task.cpp" "include/TaskManager.h" "src/TaskManager.cpp")
+ "include/Task.h" "src/Task.cpp" "include/TaskManager.h" "src/TaskManager.cpp" "include/FileStorage.h" "src/FileStorage.cpp")
 
 target_include_directories(TaskFlow PRIVATE include)
+
+target_compile_definitions(TaskFlow PRIVATE TASKFLOW_DATA_DIR="${CMAKE_SOURCE_DIR}/data")

@@ -1,6 +1,8 @@
 #include "TaskManager.h"
+
 #include <cctype>
 #include <algorithm>
+
 
 TaskManager::TaskManager() : nextId(1) {}
 
@@ -82,4 +84,19 @@ bool TaskManager::updateTaskStatus(int id, Status status) {
 		return true;
 	}
 	return false;
+}
+
+void TaskManager::getTasksFromStorage(FileStorage storage) {
+	std::vector<Task> storageTasks = storage.loadTasks();
+	int maxId = 0;
+	for (Task task : storageTasks) {
+		tasks.emplace(task.getId(), task);
+		maxId = std::max(maxId, task.getId());
+	}
+	nextId = ++maxId;
+}
+
+bool TaskManager::setTasksToStorage(FileStorage storage) {
+	bool result = storage.saveTasks(TaskManager::getAllTasks());
+	return result;
 }

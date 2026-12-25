@@ -5,7 +5,8 @@ Task::Task (int idVal,
 	std::string titleVal,
 	std::string descriptionVal,
 	std::string dueDateVal,
-	Priority priorityVal)
+	Priority priorityVal,
+	Status statusVal)
 	: id(idVal), title(titleVal),
 	description(descriptionVal), dueDate(dueDateVal), priority(priorityVal), status(Status::Pending) {}
 int Task::getId() const {

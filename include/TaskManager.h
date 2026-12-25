@@ -1,5 +1,6 @@
 #pragma once
 #include "Task.h"
+#include "FileStorage.h"
 #include <vector>
 #include <unordered_map>
 #include <string>
@@ -27,4 +28,8 @@ public:
 	std::vector<const Task*> getAllTasks() const;
 
 	bool updateTaskStatus(int id, Status status);
+
+	void getTasksFromStorage(FileStorage storage);
+
+	bool setTasksToStorage(FileStorage storage);
 };

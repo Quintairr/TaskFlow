@@ -27,7 +27,8 @@ public:
 		std::string titleVal, 
 		std::string descriptionVal, 
 		std::string dueDateVal, 
-		Priority priorityVal);
+		Priority priorityVal,
+		Status ststusVal = Status::Pending);
 
 	int getId() const;
 
